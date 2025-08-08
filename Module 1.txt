@@ -1,0 +1,108 @@
+Sub insertDataIntoExcel()
+
+'initializing word document
+'this creates the variables
+Dim wd As New Word.Application
+Dim Doc As Word.Document
+
+'getting file path from the Excel Spreadsheet
+Dim filePath As String
+filePath = Sheets("Run VBA Script").Range("A7").Value
+
+'makes the variables into objects
+Set Doc = wd.Documents.Open(filePath) 'opening the word doc
+Set tbls = Doc.Tables 'gets all the tables
+
+
+'Putting moisture values in
+
+'looping through and putting in all the data
+For i = 0 To 9
+    Dim number As Double
+    'divides all the numbers by 100 to make them a percentage
+    number = (Application.WorksheetFunction.Clean(tbls(1).Rows(2 + i).Cells(1).Range.Text)) / 100
+    Sheets("Output and Yield").Cells(43 + i, 2) = number
+Next i
+
+'Putting in the oven test results
+'looping through and putting results in
+For i = 0 To 7
+    Sheets("Biochar Moisture Oven").Cells(4 + i, 2) = Application.WorksheetFunction.Clean(tbls(2).Rows(1 + i).Cells(2).Range.Text)
+Next i
+
+'Putting in Biomass timestamps and weights
+
+'initializing iterator variable
+Dim a As Long
+a = 0
+
+'looping through table and putting value into Excel as long as next row is not blank
+While Application.WorksheetFunction.Clean(tbls(3).Rows(2 + a).Cells(1).Range.Text) <> ""
+    'Time
+    Sheets("Mass Flow Input").Cells(15 + a, 2) = Application.WorksheetFunction.Clean(tbls(3).Rows(2 + a).Cells(1).Range.Text)
+    'Weight if applicable
+    Sheets("Mass Flow Input").Cells(15 + a, 3) = Application.WorksheetFunction.Clean(tbls(3).Rows(2 + a).Cells(2).Range.Text)
+    
+
+    a = a + 1
+    
+Wend
+
+'Putting in output biochar weights
+
+Dim b As Long
+b = 0
+
+While Application.WorksheetFunction.Clean(tbls(4).Rows(2 + b).Cells(1).Range.Text) <> ""
+    With Sheets("Mass Flow Output")
+        'Time
+        .Cells(15 + b, 2) = Application.WorksheetFunction.Clean(tbls(4).Rows(2 + b).Cells(1).Range.Text)
+        'Mass
+        .Cells(15 + b, 3) = Application.WorksheetFunction.Clean(tbls(4).Rows(2 + b).Cells(2).Range.Text)
+        'With lid?
+        .Cells(15 + b, 4) = Application.WorksheetFunction.Clean(tbls(4).Rows(2 + b).Cells(3).Range.Text)
+    End With
+    
+    b = b + 1
+Wend
+
+
+'Water start
+Sheets("Output and Yield").Range("E31").Value = Application.WorksheetFunction.Clean(tbls(6).Rows(2).Cells(1).Range.Text)
+
+'Water end
+Sheets("Output and Yield").Range("F31").Value = Application.WorksheetFunction.Clean(tbls(7).Rows(2).Cells(1).Range.Text)
+
+'Observations
+Dim c As Long
+c = 0
+
+While Application.WorksheetFunction.Clean(tbls(10).Rows(2 + c).Cells(1).Range.Text) <> ""
+    With Sheets("Datalog")
+        'Time
+        .Cells(7 + c, 1) = Application.WorksheetFunction.Clean(tbls(10).Rows(2 + c).Cells(1).Range.Text)
+        'Observation note
+        .Cells(7 + c, 2) = Application.WorksheetFunction.Clean(tbls(10).Rows(2 + c).Cells(2).Range.Text)
+        
+        'Putting in Images
+        'Honestly though images are super buggy so if the code breaks its probably this so just comment this code out
+        If Application.WorksheetFunction.Clean(tbls(10).Rows(2 + c).Cells(3).Range.Text) <> "" Then
+            tbls(10).Rows(2 + c).Cells(3).Range.Copy
+            .Range("C" + CStr(7 + c)).PasteSpecial Paste:=xlPasteAll
+        End If
+        
+    End With
+
+    c = c + 1
+Wend
+'For debugging, prints stuff to the immediate window
+'Debug.Print
+
+'Closing and Clearing the document
+Doc.Close
+wd.Quit
+
+Set Doc = Nothing
+Set wd = Nothing
+
+End Sub

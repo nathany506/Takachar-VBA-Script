@@ -1,0 +1,4 @@
+Private Sub okButton_Click()
+    Sheets("Run VBA Script").Range("A7").Value = filePathBox.Value
+    Hide
+End Sub
